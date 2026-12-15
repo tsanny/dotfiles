@@ -230,3 +230,4 @@ compressvid() {
     return 1
   fi
 }
+alias wm=workmux

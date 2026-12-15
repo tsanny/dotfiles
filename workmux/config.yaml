@@ -1,0 +1,11 @@
+nerdfont: true
+agent: claude
+worktree_dir: ~/repo/trading-worktrees/{project}
+window_placement: rightmost
+panes:
+  - command: <agent>
+    focus: true
+  - command: nvim
+    split: horizontal
+  - split: vertical
+    size: 15
