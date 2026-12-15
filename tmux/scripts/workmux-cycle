@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Jump to the next/previous workmux agent pane, wrapping around.
+# Usage: workmux-cycle next|prev <current-pane-id>
+dir=$1 cur=$2
+
+panes=$(workmux status --json | jq -r '.agents[].pane_id' | while read -r p; do
+  tmux display -p -t "$p" '#{session_name}	#{window_index}	#{pane_index}	#{pane_id}' 2>/dev/null
+done | sort -t$'\t' -k1,1 -k2,2n -k3,3n | cut -f4)
+[ -z "$panes" ] && { tmux display-message "no workmux agents"; exit 0; }
+[ "$dir" = prev ] && panes=$(printf '%s\n' "$panes" | tail -r)
+
+# the pane after the current one; the first one if current isn't an agent or is last
+target=$(printf '%s\n' "$panes" | awk -v cur="$cur" 'found{print; exit} $0==cur{found=1}')
+[ -z "$target" ] && target=$(printf '%s\n' "$panes" | head -1)
+
+tmux switch-client -t "$target" \; select-window -t "$target" \; select-pane -t "$target"
